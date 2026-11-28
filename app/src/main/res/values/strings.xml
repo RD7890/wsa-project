@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">WSA</string>
+    <string name="a11y_desc">Lets WSA perform taps for screen automation.</string>
+</resources>
