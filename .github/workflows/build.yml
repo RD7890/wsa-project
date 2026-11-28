@@ -1,25 +1,91 @@
 name: Build APK
+
 on:
   push:
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack wsa-project.zip (if the project was uploaded as a zip)
-        run: |
-          if [ -f wsa-project.zip ]; then unzip -oq wsa-project.zip; fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
+
+      - name: Bump version
+        run: |
+          BUILD=${{ github.run_number }}
+          VER_NAME="1.0.${BUILD}"
+          sed -i "s/versionCode = [0-9]*/versionCode = ${BUILD}/" app/build.gradle.kts
+          sed -i "s/versionName = \"[^\"]*\"/versionName = \"${VER_NAME}\"/" app/build.gradle.kts
+          echo "versionCode → ${BUILD}"
+          echo "versionName → ${VER_NAME}"
+
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
+
+      - name: Get version info
+        id: version
+        run: |
+          VER=$(grep 'versionName' app/build.gradle.kts | grep -oP '"[^"]+"' | tr -d '"' | head -1)
+          echo "name=$VER" >> $GITHUB_OUTPUT
+          echo "apk_name=WSA-v${VER}.apk" >> $GITHUB_OUTPUT
+
+      - name: Rename APK
+        run: |
+          VER="${{ steps.version.outputs.name }}"
+          OUTDIR="app/build/outputs/apk/debug"
+          cp "$OUTDIR/app-debug.apk" "$OUTDIR/WSA-v${VER}-debug.apk"
+          ls -lh "$OUTDIR"/WSA-*.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
-          name: WSA-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: WSA-v${{ steps.version.outputs.name }}-debug-apk
+          path: app/build/outputs/apk/debug/WSA-*.apk
+          retention-days: 7
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.name }}-build.${{ github.run_number }}
+          name: "WSA v${{ steps.version.outputs.name }} (Build #${{ github.run_number }})"
+          body: |
+            ## WSA v${{ steps.version.outputs.name }} — Automated Release
+
+            **Branch:** `${{ github.ref_name }}` | **Commit:** `${{ github.sha }}`
+            **Package:** `com.rohan.wsa`
+
+            ### APK Download
+            | File | Notes |
+            |------|-------|
+            | `WSA-v${{ steps.version.outputs.name }}-debug.apk` | Debug build — all devices |
+
+            ### Install
+            1. Download the APK below
+            2. Enable **Install from unknown sources** in Settings
+            3. Install and grant Screen Capture, Accessibility, and Notification permissions
+
+          draft: false
+          prerelease: false
+          files: app/build/outputs/apk/debug/WSA-*.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
