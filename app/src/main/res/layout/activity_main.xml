@@ -48,11 +48,20 @@
             android:layout_height="wrap_content"
             android:text="Stop bot" />
 
+        <Button
+            android:id="@+id/btn_float"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/accent"
+            android:textColor="#0F1013"
+            android:text="⬒ Open Floating Panel" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Steps: enable accessibility, Start bot, then open the Blackjack table (landscape). The bot reads the totals with on-device OCR, plays basic strategy, bets and replays by itself. Stop from the notification or here."
+            android:text="Steps: enable accessibility, Start bot, then open the Blackjack table (landscape). The bot reads the totals with on-device OCR, plays basic strategy, bets and replays by itself. Stop from the notification, floating panel, or here."
             android:textColor="#999999"
             android:textSize="12sp" />
     </LinearLayout>

@@ -122,7 +122,7 @@ class CaptureService : Service() {
         val n: Notification = NotificationCompat.Builder(this, CHANNEL)
             .setContentTitle("WSA bot is running")
             .setContentText("Tap Stop to end")
-            .setSmallIcon(android.R.drawable.ic_menu_camera)
+            .setSmallIcon(R.drawable.ic_wsa)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", pi)
             .build()
         ServiceCompat.startForeground(this, 1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)

@@ -2,4 +2,22 @@
     <style name="Theme.WSA" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
     </style>
+
+    <style name="FloatBtn" parent="Widget.AppCompat.Button">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">#0F1013</item>
+        <item name="android:backgroundTint">#B8FF3C</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+    <style name="FloatBtn.Red">
+        <item name="android:backgroundTint">#FF5252</item>
+        <item name="android:textColor">#FFFFFF</item>
+    </style>
+    <style name="FloatBtn.Dim">
+        <item name="android:backgroundTint">#333333</item>
+        <item name="android:textColor">#999999</item>
+    </style>
 </resources>

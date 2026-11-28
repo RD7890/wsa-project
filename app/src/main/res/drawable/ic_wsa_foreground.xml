@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Adaptive icon foreground: spade + bot eyes -->
+    <path
+        android:fillColor="#B8FF3C"
+        android:pathData="M54,24
+            C54,24 36,42 36,52
+            C36,58 40,62 46,62
+            C49,62 51,60 54,56
+            C57,60 59,62 62,62
+            C68,62 72,58 72,52
+            C72,42 54,24 54,24Z" />
+
+    <path
+        android:fillColor="#B8FF3C"
+        android:pathData="M51,60L57,60L57,76L51,76Z" />
+
+    <path
+        android:fillColor="#B8FF3C"
+        android:pathData="M44,74Q54,68 64,74L64,78L44,78Z" />
+
+    <path
+        android:fillColor="#0F1013"
+        android:pathData="M46,48m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+
+    <path
+        android:fillColor="#0F1013"
+        android:pathData="M62,48m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+</vector>

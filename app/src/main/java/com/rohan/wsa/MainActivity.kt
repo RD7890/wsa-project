@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -45,10 +46,30 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+    private val overlayPermission =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            if (Build.VERSION.SDK_INT >= 23 && Settings.canDrawOverlays(this)) {
+                startService(Intent(this, FloatingWindowService::class.java))
+                toast("Floating panel opened")
+            } else {
+                toast("Overlay permission denied")
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         tvStatus = findViewById(R.id.tv_status)
+
+        // Register the start callback so the floating window can trigger capture
+        (application as WsaApp).startCallback = {
+            if (TapService.instance == null) {
+                handler.post { toast("Enable the accessibility service first") }
+            } else {
+                val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                capture.launch(mpm.createScreenCaptureIntent())
+            }
+        }
 
         findViewById<Button>(R.id.btn_access).setOnClickListener {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
@@ -64,12 +85,29 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_stop).setOnClickListener {
             startService(Intent(this, CaptureService::class.java).setAction(CaptureService.ACTION_STOP))
         }
+        findViewById<Button>(R.id.btn_float).setOnClickListener {
+            launchFloatingPanel()
+        }
 
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
             != PackageManager.PERMISSION_GRANTED
         ) {
             notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun launchFloatingPanel() {
+        if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) {
+            toast("Grant overlay permission to show floating panel")
+            val intent = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:$packageName")
+            )
+            overlayPermission.launch(intent)
+        } else {
+            startService(Intent(this, FloatingWindowService::class.java))
+            toast("Floating panel opened")
         }
     }
 
